@@ -82,11 +82,13 @@ class ChatCompactor:
             ):
                 if event.type == StreamEventType.MESSAGE_COMPLETE:
                     usage = event.usage
-                    summary += event.text_delta.content
+                    if event.text_delta:
+                        summary += event.text_delta.content
 
-            if not summary or not usage:
+            if not summary.strip():
                 return None, None
 
-            return summary, usage
+            # Some providers omit usage; the summary is still usable.
+            return summary, usage or TokenUsage()
         except Exception:
             return None, None

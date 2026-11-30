@@ -31,10 +31,10 @@ def _parse_toml(path: Path):
         with open(path, "rb") as f:
             return tomli.load(f)
     except tomli.TOMLDecodeError as e:
-        raise ConfigError("Invalid TOML in {path}: {e}", config_file=str(path)) from e
+        raise ConfigError(f"Invalid TOML in {path}: {e}", config_file=str(path)) from e
     except (OSError, IOError) as e:
         raise ConfigError(
-            "Failed to read config file {path}: {e}", config_file=str(path)
+            f"Failed to read config file {path}: {e}", config_file=str(path)
         ) from e
 
 

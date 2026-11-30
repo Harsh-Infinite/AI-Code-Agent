@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 import re
-from typing import Any, Awaitable, Callable
+from typing import Any, Callable
 from config.config import ApprovalPolicy
 from tools.base import ToolConfirmation
 
@@ -131,16 +131,15 @@ class ApprovalManager:
             return ApprovalDecision.APPROVED
 
         if context.command:
-            decision = self._assess_command_safety(context.command)
-            if decision != ApprovalDecision.NEEDS_CONFIRMATION:
-                return decision
+            # The command assessment is final. Previously NEEDS_CONFIRMATION fell
+            # through to the path checks and ended as APPROVED, so on-request mode
+            # never asked before running an unknown shell command.
+            return self._assess_command_safety(context.command)
 
         for path in context.affected_paths:
-            path_decision = ApprovalDecision.NEEDS_CONFIRMATION
-            if path.is_relative_to(self.cwd):
-                path_decision = ApprovalDecision.APPROVED
-            else:
-                return path_decision
+            # resolve() first, so "cwd/../outside" cannot pass a purely lexical check
+            if not path.resolve().is_relative_to(self.cwd.resolve()):
+                return ApprovalDecision.NEEDS_CONFIRMATION
 
         if context.is_dangerous:
             if self.approval_policy == ApprovalPolicy.YOLO:

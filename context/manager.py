@@ -49,12 +49,17 @@ class ContextManager:
         self._messages: list[MessageItem] = []
         self._latest_usage = TokenUsage()
         self.total_usage = TokenUsage()
+        self._last_user_request: str | None = None
 
     @property
     def message_count(self) -> int:
         return len(self._messages)
 
-    def add_user_message(self, content: str) -> None:
+    def add_user_message(self, content: str, from_user: bool = True) -> None:
+        """Add a user-role message. from_user=False marks agent-injected prompts
+        (e.g. the loop breaker) so they are not mistaken for the user's request."""
+        if from_user:
+            self._last_user_request = content
         item = MessageItem(
             role="user",
             content=content,
@@ -109,6 +114,11 @@ class ContextManager:
 
         return messages
 
+    def estimated_tokens(self) -> int:
+        """Local token estimate of the current history (system prompt included)."""
+        system = count_tokens(self._system_prompt, self._model_name) if self._system_prompt else 0
+        return system + sum(item.token_count or 0 for item in self._messages)
+
     def needs_compression(self) -> bool:
         context_limit = self.config.model.context_window
         current_tokens = self._latest_usage.total_tokens
@@ -123,6 +133,14 @@ class ContextManager:
 
     def replace_with_summary(self, summary: str) -> None:
         self._messages = []
+        # Keep the user's latest request word for word: summaries tend to paraphrase
+        # away exact names, paths and constraints the user gave.
+        request_block = ""
+        if self._last_user_request:
+            request_block = (
+                "\n        The user's most recent request, verbatim:\n\n"
+                f"        > {self._last_user_request}\n\n        ---\n"
+            )
 
         continuation_content = f"""# Context Restoration (Previous Session Compacted)
 
@@ -135,7 +153,7 @@ class ContextManager:
         {summary}
 
         ---
-
+        {request_block}
         Resume work from where we left off. Focus ONLY on the remaining tasks."""
 
         summary_item = MessageItem(

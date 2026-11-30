@@ -2,6 +2,7 @@ from datetime import datetime
 import json
 from typing import Any
 import uuid
+from agent.persistence import SessionSnapshot
 from client.llm_client import LLMClient
 from config.config import Config
 from config.loader import get_data_dir
@@ -78,6 +79,16 @@ class Session:
         self.updated_at = datetime.now()
 
         return self.turn_count
+
+    def to_snapshot(self) -> SessionSnapshot:
+        return SessionSnapshot(
+            session_id=self.session_id,
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+            turn_count=self.turn_count,
+            messages=self.context_manager.get_messages(),
+            total_usage=self.context_manager.total_usage,
+        )
 
     def get_stats(self) -> dict[str, Any]:
         return {

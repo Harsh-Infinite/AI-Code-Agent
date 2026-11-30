@@ -25,30 +25,30 @@ graph LR
 
 | Module | Key Files | Purpose |
 |---|---|---|
-| **Entry Point** | [main.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/main.py) | CLI setup with Click, interactive REPL, slash commands |
-| **Agent** | [agent/agent.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/agent.py) | Core agentic loop — send messages, stream responses, execute tools |
-| **Events** | [agent/events.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/events.py) | Event system (`AgentEvent` + `AgentEventType` enum) |
-| **Session** | [agent/session.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/session.py) | Orchestrates all subsystems (client, tools, context, hooks, approval) |
-| **Persistence** | [agent/persistence.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/persistence.py) | Save/load sessions and checkpoints as JSON |
-| **LLM Client** | [client/llm_client.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/client/llm_client.py) | OpenAI `AsyncOpenAI` wrapper with streaming and retry logic |
-| **Response Models** | [client/response.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/client/response.py) | Dataclasses: `StreamEvent`, `ToolCall`, `TokenUsage`, etc. |
-| **Config** | [config/config.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/config/config.py) | Pydantic models for config (Model, MCP servers, hooks, approval) |
-| **Config Loader** | [config/loader.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/config/loader.py) | Load/merge TOML configs (system + project-level) |
-| **Context Manager** | [context/manager.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/context/manager.py) | Manages message history, token tracking, pruning old tool outputs |
-| **Context Compaction** | [context/compaction.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/context/compaction.py) | Compresses long conversations to stay within token limits |
-| **Loop Detector** | [context/loop_detector.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/context/loop_detector.py) | Detects repeated actions to prevent infinite loops |
-| **Tool Base** | [tools/base.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/base.py) | Abstract `Tool` class, `ToolResult`, `ToolConfirmation`, `FileDiff` |
-| **Tool Registry** | [tools/registry.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/registry.py) | Registers, validates, invokes tools with approval checks |
-| **Tool Discovery** | [tools/discovery.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/discovery.py) | Auto-discovers custom tools from `.ai-agent/tools/` directories |
-| **Builtin Tools** | [tools/builtin/](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/builtin) | 11 tools: `read_file`, `write_file`, `edit`, `shell`, `grep`, `glob`, `list_dir`, `web_search`, `web_fetch`, `memory`, `todos` |
-| **Subagents** | [tools/subagents.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/subagents.py) | Spawn sub-agents with isolated context + limited tool access |
-| **MCP Client** | [tools/mcp/client.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/mcp/client.py) | Connect to MCP servers via stdio or SSE transport |
-| **MCP Manager** | [tools/mcp/mcp_manager.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/mcp/mcp_manager.py) | Manages MCP server lifecycles and registers tools |
-| **System Prompts** | [prompts/system.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/prompts/system.py) | Builds the system prompt (identity, tools, security, guidelines) |
-| **Approval/Safety** | [safety/approval.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/safety/approval.py) | Regex-based dangerous/safe command detection, approval policies |
-| **Hooks** | [hooks/hook_system.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/hooks/hook_system.py) | Execute shell scripts on agent lifecycle events |
-| **TUI** | [ui/tui.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/ui/tui.py) | Rich-based Terminal UI with panels, syntax highlighting, diffs |
-| **Utils** | [utils/](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/utils) | Token counting (`tiktoken`), path helpers, custom error classes |
+| **Entry Point** | [main.py](main.py) | CLI setup with Click, interactive REPL, slash commands |
+| **Agent** | [agent/agent.py](agent/agent.py) | Core agentic loop — send messages, stream responses, execute tools |
+| **Events** | [agent/events.py](agent/events.py) | Event system (`AgentEvent` + `AgentEventType` enum) |
+| **Session** | [agent/session.py](agent/session.py) | Orchestrates all subsystems (client, tools, context, hooks, approval) |
+| **Persistence** | [agent/persistence.py](agent/persistence.py) | Save/load sessions and checkpoints as JSON |
+| **LLM Client** | [client/llm_client.py](client/llm_client.py) | OpenAI `AsyncOpenAI` wrapper with streaming and retry logic |
+| **Response Models** | [client/response.py](client/response.py) | Dataclasses: `StreamEvent`, `ToolCall`, `TokenUsage`, etc. |
+| **Config** | [config/config.py](config/config.py) | Pydantic models for config (Model, MCP servers, hooks, approval) |
+| **Config Loader** | [config/loader.py](config/loader.py) | Load/merge TOML configs (system + project-level) |
+| **Context Manager** | [context/manager.py](context/manager.py) | Manages message history, token tracking, pruning old tool outputs |
+| **Context Compaction** | [context/compaction.py](context/compaction.py) | Compresses long conversations to stay within token limits |
+| **Loop Detector** | [context/loop_detector.py](context/loop_detector.py) | Detects repeated actions to prevent infinite loops |
+| **Tool Base** | [tools/base.py](tools/base.py) | Abstract `Tool` class, `ToolResult`, `ToolConfirmation`, `FileDiff` |
+| **Tool Registry** | [tools/registry.py](tools/registry.py) | Registers, validates, invokes tools with approval checks |
+| **Tool Discovery** | [tools/discovery.py](tools/discovery.py) | Auto-discovers custom tools from `.ai-agent/tools/` directories |
+| **Builtin Tools** | [tools/builtin/](tools/builtin) | 11 tools: `read_file`, `write_file`, `edit`, `shell`, `grep`, `glob`, `list_dir`, `web_search`, `web_fetch`, `memory`, `todos` |
+| **Subagents** | [tools/subagents.py](tools/subagents.py) | Spawn sub-agents with isolated context + limited tool access |
+| **MCP Client** | [tools/mcp/client.py](tools/mcp/client.py) | Connect to MCP servers via stdio or SSE transport |
+| **MCP Manager** | [tools/mcp/mcp_manager.py](tools/mcp/mcp_manager.py) | Manages MCP server lifecycles and registers tools |
+| **System Prompts** | [prompts/system.py](prompts/system.py) | Builds the system prompt (identity, tools, security, guidelines) |
+| **Approval/Safety** | [safety/approval.py](safety/approval.py) | Regex-based dangerous/safe command detection, approval policies |
+| **Hooks** | [hooks/hook_system.py](hooks/hook_system.py) | Execute shell scripts on agent lifecycle events |
+| **TUI** | [ui/tui.py](ui/tui.py) | Rich-based Terminal UI with panels, syntax highlighting, diffs |
+| **Utils** | [utils/](utils) | Token counting (`tiktoken`), path helpers, custom error classes |
 
 ---
 
@@ -130,10 +130,10 @@ sequenceDiagram
 
 | Project Part | Files |
 |---|---|
-| Configuration system | [config/config.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/config/config.py), [config/loader.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/config/loader.py) |
-| Error hierarchy | [utils/errors.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/utils/errors.py) |
-| Path utilities | [utils/paths.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/utils/paths.py) |
-| CLI skeleton with Click | [main.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/main.py) (lines 310-346 — the `@click.command` part) |
+| Configuration system | [config/config.py](config/config.py), [config/loader.py](config/loader.py) |
+| Error hierarchy | [utils/errors.py](utils/errors.py) |
+| Path utilities | [utils/paths.py](utils/paths.py) |
+| CLI skeleton with Click | [main.py](main.py) (lines 310-346 — the `@click.command` part) |
 
 ---
 
@@ -152,9 +152,9 @@ sequenceDiagram
 
 | Project Part | Files |
 |---|---|
-| LLM streaming client | [client/llm_client.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/client/llm_client.py) |
-| Response data models | [client/response.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/client/response.py) |
-| Token counting utilities | [utils/text.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/utils/text.py) |
+| LLM streaming client | [client/llm_client.py](client/llm_client.py) |
+| Response data models | [client/response.py](client/response.py) |
+| Token counting utilities | [utils/text.py](utils/text.py) |
 | Basic interactive chat (no tools) | Simplified version of `CLI._process_message()` |
 
 ---
@@ -176,10 +176,10 @@ sequenceDiagram
 
 | Project Part | Files |
 |---|---|
-| Tool base classes | [tools/base.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/base.py) |
-| Tool registry | [tools/registry.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/registry.py) |
-| All 11 builtin tools | [tools/builtin/](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/builtin) — `shell.py`, `edit_file.py`, `read_file.py`, `write_file.py`, `grep.py`, `glob.py`, `list_dir.py`, `web_search.py`, `web_fetch.py`, `memory.py`, `todo.py` |
-| Safety/approval system | [safety/approval.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/safety/approval.py) |
+| Tool base classes | [tools/base.py](tools/base.py) |
+| Tool registry | [tools/registry.py](tools/registry.py) |
+| All 11 builtin tools | [tools/builtin/](tools/builtin) — `shell.py`, `edit_file.py`, `read_file.py`, `write_file.py`, `grep.py`, `glob.py`, `list_dir.py`, `web_search.py`, `web_fetch.py`, `memory.py`, `todo.py` |
+| Safety/approval system | [safety/approval.py](safety/approval.py) |
 
 ---
 
@@ -199,13 +199,13 @@ sequenceDiagram
 
 | Project Part | Files |
 |---|---|
-| Agentic loop | [agent/agent.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/agent.py) |
-| Event system | [agent/events.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/events.py) |
-| Session orchestrator | [agent/session.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/session.py) |
-| Context manager | [context/manager.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/context/manager.py) |
-| Context compaction | [context/compaction.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/context/compaction.py) |
-| Loop detector | [context/loop_detector.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/context/loop_detector.py) |
-| System prompt builder | [prompts/system.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/prompts/system.py) |
+| Agentic loop | [agent/agent.py](agent/agent.py) |
+| Event system | [agent/events.py](agent/events.py) |
+| Session orchestrator | [agent/session.py](agent/session.py) |
+| Context manager | [context/manager.py](context/manager.py) |
+| Context compaction | [context/compaction.py](context/compaction.py) |
+| Loop detector | [context/loop_detector.py](context/loop_detector.py) |
+| System prompt builder | [prompts/system.py](prompts/system.py) |
 
 ---
 
@@ -225,10 +225,10 @@ sequenceDiagram
 
 | Project Part | Files |
 |---|---|
-| Terminal UI | [ui/tui.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/ui/tui.py) |
-| Session persistence | [agent/persistence.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/agent/persistence.py) |
-| Hook system | [hooks/hook_system.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/hooks/hook_system.py) |
-| Full CLI with all slash commands | [main.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/main.py) (complete file) |
+| Terminal UI | [ui/tui.py](ui/tui.py) |
+| Session persistence | [agent/persistence.py](agent/persistence.py) |
+| Hook system | [hooks/hook_system.py](hooks/hook_system.py) |
+| Full CLI with all slash commands | [main.py](main.py) (complete file) |
 
 ---
 
@@ -248,11 +248,11 @@ sequenceDiagram
 
 | Project Part | Files |
 |---|---|
-| MCP client | [tools/mcp/client.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/mcp/client.py) |
-| MCP manager | [tools/mcp/mcp_manager.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/mcp/mcp_manager.py) |
-| MCP tool adapter | [tools/mcp/mcp_tool.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/mcp/mcp_tool.py) |
-| Subagent system | [tools/subagents.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/subagents.py) |
-| Dynamic tool discovery | [tools/discovery.py](file:///Users/harshsharma/Desktop/Projects/ai-coding-agent/tools/discovery.py) |
+| MCP client | [tools/mcp/client.py](tools/mcp/client.py) |
+| MCP manager | [tools/mcp/mcp_manager.py](tools/mcp/mcp_manager.py) |
+| MCP tool adapter | [tools/mcp/mcp_tool.py](tools/mcp/mcp_tool.py) |
+| Subagent system | [tools/subagents.py](tools/subagents.py) |
+| Dynamic tool discovery | [tools/discovery.py](tools/discovery.py) |
 
 ---
 
