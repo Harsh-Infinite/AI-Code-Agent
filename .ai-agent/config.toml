@@ -1,22 +1,20 @@
-hooks_enabled = true
+# Example project-level config. Values here override the user config.
+hooks_enabled = false
+auto_save = true             # save the session after every run (resume with /sessions, /resume)
+parallel_tool_calls = true   # run consecutive read-only tool calls concurrently
 
 [model]
 temperature = 0
 
+# Hooks run a command at lifecycle points:
+# before_agent, after_agent, before_tool, after_tool, on_error.
 [[hooks]]
-name='test_before_tool'
-trigger='before_tool'
-command='python3 ./scripts/test_tool.py'
+name = 'log_before_tool'
+trigger = 'before_tool'
+command = 'python3 ./scripts/test_tool.py'
 
-[[hooks]]
-name='test_before_agent'
-trigger='before_agent'
-command='python3 ./scripts/test_tool.py'
-
-[mcp_servers.filesystem]
-command = "npx"
-args = ["-y", "@modelcontextprotocol/server-filesystem", "/Users/rivaanranawat/Desktop/ai-agent", "/tmp"]
-
-[mcp_servers.filesystem2]
-command = "npx"
-args = ["-y", "@modelcontextprotocol/server-filesystem222222222222", "/Users/rivaanranawat/Desktop/ai-agent", "/tmp"]
+# MCP servers expose extra tools. This one gives the agent file access to the
+# current folder only. Requires Node.js (npx). Uncomment to enable.
+# [mcp_servers.filesystem]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-filesystem", "."]
