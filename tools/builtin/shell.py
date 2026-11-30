@@ -7,6 +7,11 @@ from tools.base import Tool, ToolConfirmation, ToolInvocation, ToolKind, ToolRes
 from pydantic import BaseModel, Field
 import fnmatch
 
+def _normalise(command: str) -> str:
+    """Lower-case and collapse whitespace so 'rm  -rf  /' matches 'rm -rf /'."""
+    return " ".join(command.lower().split())
+
+
 BLOCKED_COMMANDS = {
     "rm -rf /",
     "rm -rf ~",
@@ -49,7 +54,7 @@ class ShellTool(Tool):
         params = ShellParams(**invocation.params)
 
         for blocked in BLOCKED_COMMANDS:
-            if blocked in params.command:
+            if blocked in _normalise(params.command):
                 return ToolConfirmation(
                     tool_name=self.name,
                     params=invocation.params,
@@ -69,7 +74,7 @@ class ShellTool(Tool):
     async def execute(self, invocation: ToolInvocation) -> ToolResult:
         params = ShellParams(**invocation.params)
 
-        command = params.command.lower().strip()
+        command = _normalise(params.command)
         for blocked in BLOCKED_COMMANDS:
             if blocked in command:
                 return ToolResult.error_result(

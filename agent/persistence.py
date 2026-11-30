@@ -1,11 +1,19 @@
 from __future__ import annotations
-from dataclasses import dataclass
-from datetime import datetime
+
 import json
 import os
+import re
+import tempfile
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
 from typing import Any
+
 from client.response import TokenUsage
 from config.loader import get_data_dir
+
+# Session and checkpoint ids become file names; allow nothing that could escape the folder.
+_SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 
 
 @dataclass
@@ -39,6 +47,22 @@ class SessionSnapshot:
         )
 
 
+def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
+    """Write to a temp file in the same folder, then rename: a crash never leaves half a file."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.stem}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fp:
+            json.dump(data, fp, indent=2)
+            fp.flush()
+            os.fsync(fp.fileno())
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
 class PersistenceManager:
     def __init__(self):
         self.data_dir = get_data_dir()
@@ -49,30 +73,36 @@ class PersistenceManager:
         os.chmod(self.sessions_dir, 0o700)
         os.chmod(self.checkpoints_dir, 0o700)
 
+    @staticmethod
+    def _path(folder: Path, item_id: str) -> Path | None:
+        if not _SAFE_ID.match(item_id or ""):
+            return None
+        return folder / f"{item_id}.json"
+
+    @staticmethod
+    def _load(path: Path | None) -> SessionSnapshot | None:
+        if path is None or not path.exists():
+            return None
+        with open(path, "r", encoding="utf-8") as fp:
+            return SessionSnapshot.from_dict(json.load(fp))
+
     def save_session(self, snapshot: SessionSnapshot) -> None:
-        file_path = self.sessions_dir / f"{snapshot.session_id}.json"
-
-        with open(file_path, "w", encoding="utf-8") as fp:
-            json.dump(snapshot.to_dict(), fp, indent=2)
-
-        os.chmod(file_path, 0o600)
+        path = self._path(self.sessions_dir, snapshot.session_id)
+        if path is None:
+            raise ValueError(f"Invalid session id: {snapshot.session_id!r}")
+        _atomic_write_json(path, snapshot.to_dict())
 
     def load_session(self, session_id: str) -> SessionSnapshot | None:
-        file_path = self.sessions_dir / f"{session_id}.json"
-
-        if not file_path.exists():
-            return None
-
-        with open(file_path, "r", encoding="utf-8") as fp:
-            data = json.load(fp)
-
-        return SessionSnapshot.from_dict(data)
+        return self._load(self._path(self.sessions_dir, session_id))
 
     def list_sessions(self) -> list[dict[str, Any]]:
         sessions = []
         for file_path in self.sessions_dir.glob("*.json"):
-            with open(file_path, "r", encoding="utf-8") as fp:
-                data = json.load(fp)
+            try:
+                with open(file_path, "r", encoding="utf-8") as fp:
+                    data = json.load(fp)
+            except (OSError, json.JSONDecodeError):
+                continue  # skip a corrupt or unreadable file instead of failing the listing
             sessions.append(
                 {
                     "session_id": data["session_id"],
@@ -86,22 +116,13 @@ class PersistenceManager:
         return sessions
 
     def save_checkpoint(self, snapshot: SessionSnapshot) -> str:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
         checkpoint_id = f"{snapshot.session_id}_{timestamp}"
-        file_path = self.checkpoints_dir / f"{checkpoint_id}.json"
-
-        with open(file_path, "w", encoding="utf-8") as fp:
-            json.dump(snapshot.to_dict(), fp, indent=2)
-        os.chmod(file_path, 0o600)
+        path = self._path(self.checkpoints_dir, checkpoint_id)
+        if path is None:
+            raise ValueError(f"Invalid session id: {snapshot.session_id!r}")
+        _atomic_write_json(path, snapshot.to_dict())
         return checkpoint_id
 
     def load_checkpoint(self, checkpoint_id: str) -> SessionSnapshot | None:
-        file_path = self.checkpoints_dir / f"{checkpoint_id}.json"
-
-        if not file_path.exists():
-            return None
-
-        with open(file_path, "r", encoding="utf-8") as fp:
-            data = json.load(fp)
-
-        return SessionSnapshot.from_dict(data)
+        return self._load(self._path(self.checkpoints_dir, checkpoint_id))

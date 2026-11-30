@@ -1,13 +1,18 @@
+from functools import lru_cache
+
 import tiktoken
 
 
+@lru_cache(maxsize=16)
 def get_tokenizer(model: str):
+    """Cached tokenizer for a model; None when tiktoken cannot load one (e.g. offline)."""
     try:
-        encoding = tiktoken.encoding_for_model(model)
-        return encoding.encode
+        return tiktoken.encoding_for_model(model).encode
     except Exception:
-        encoding = tiktoken.get_encoding("cl100k_base")
-        return encoding.encode
+        try:
+            return tiktoken.get_encoding("cl100k_base").encode
+        except Exception:
+            return None  # count_tokens falls back to a character-based estimate
 
 
 def count_tokens(text: str, model: str = "gpt-4") -> int:
