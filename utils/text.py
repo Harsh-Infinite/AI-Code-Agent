@@ -1,13 +1,24 @@
+from functools import lru_cache
+
 import tiktoken
 
 
+@lru_cache(maxsize=16)
 def get_tokenizer(model: str):
+    """Return an encode function, or None if no encoding can be loaded.
+
+    tiktoken downloads encodings on first use; offline (or behind a strict
+    proxy) that raises, so callers fall back to a character estimate instead
+    of failing the whole tool call.
+    """
     try:
-        encoding = tiktoken.encoding_for_model(model)
-        return encoding.encode
+        return tiktoken.encoding_for_model(model).encode
     except Exception:
-        encoding = tiktoken.get_encoding("cl100k_base")
-        return encoding.encode
+        pass
+    try:
+        return tiktoken.get_encoding("cl100k_base").encode
+    except Exception:
+        return None
 
 
 def count_tokens(text: str, model: str = "gpt-4") -> int:
