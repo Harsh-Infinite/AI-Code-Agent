@@ -1,6 +1,6 @@
 from __future__ import annotations
 import json
-from typing import AsyncGenerator, Awaitable, Callable
+from typing import AsyncGenerator, Callable
 from agent.events import AgentEvent, AgentEventType
 from agent.session import Session
 from client.response import StreamEventType, TokenUsage, ToolCall, ToolResultMessage
