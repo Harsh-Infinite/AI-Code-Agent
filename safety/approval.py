@@ -141,15 +141,20 @@ class ApprovalManager:
 
         if context.command:
             decision = self._assess_command_safety(context.command)
-            if decision != ApprovalDecision.NEEDS_CONFIRMATION:
-                return decision
+            # Previously a NEEDS_CONFIRMATION verdict fell through to the
+            # path checks; shell calls carry no paths, so every
+            # non-dangerous command ended up auto-approved.
+            if (
+                decision == ApprovalDecision.APPROVED
+                and context.is_dangerous
+                and self.approval_policy != ApprovalPolicy.YOLO
+            ):
+                return ApprovalDecision.NEEDS_CONFIRMATION
+            return decision
 
         for path in context.affected_paths:
-            path_decision = ApprovalDecision.NEEDS_CONFIRMATION
-            if path.is_relative_to(self.cwd):
-                path_decision = ApprovalDecision.APPROVED
-            else:
-                return path_decision
+            if not path.is_relative_to(self.cwd):
+                return ApprovalDecision.NEEDS_CONFIRMATION
 
         if context.is_dangerous:
             if self.approval_policy == ApprovalPolicy.YOLO:
