@@ -6,7 +6,9 @@ def resolve_path(base: str | Path, path: str | Path):
     if path.is_absolute():
         return path.resolve()
 
-    return Path(base).resolve() / path
+    # resolve() the joined path so ".." segments and symlinks are collapsed;
+    # otherwise "../../etc/passwd" still looks like it is inside base.
+    return (Path(base) / path).resolve()
 
 
 def display_path_rel_to_cwd(path: str, cwd: Path | None) -> str:
