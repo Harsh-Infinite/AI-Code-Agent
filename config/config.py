@@ -114,6 +114,10 @@ class Config(BaseModel):
     approval: ApprovalPolicy = ApprovalPolicy.ON_REQUEST
     max_turns: int = 100
     tool_execution: ToolExecutionConfig = Field(default_factory=ToolExecutionConfig)
+    web_fetch_allow_private: bool = Field(
+        False,
+        description="Allow web_fetch to reach localhost/private IPs (local dev only)",
+    )
     mcp_servers: dict[str, MCPServerConfig] = Field(default_factory=dict)
 
     allowed_tools: list[str] | None = Field(
