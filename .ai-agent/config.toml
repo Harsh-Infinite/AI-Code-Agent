@@ -1,22 +1,18 @@
-hooks_enabled = true
+# Project-level agent config. Merged over the user-level config.
+# Copy and adapt; never put API keys here (use the API_KEY env var).
+
+hooks_enabled = false
 
 [model]
 temperature = 0
 
-[[hooks]]
-name='test_before_tool'
-trigger='before_tool'
-command='python3 ./scripts/test_tool.py'
+# Example hook: logs every tool call to .ai-agent/hook.log
+# [[hooks]]
+# name = "log_tools"
+# trigger = "before_tool"
+# command = "python3 ./scripts/test_tool.py"
 
-[[hooks]]
-name='test_before_agent'
-trigger='before_agent'
-command='python3 ./scripts/test_tool.py'
-
-[mcp_servers.filesystem]
-command = "npx"
-args = ["-y", "@modelcontextprotocol/server-filesystem", "/Users/rivaanranawat/Desktop/ai-agent", "/tmp"]
-
-[mcp_servers.filesystem2]
-command = "npx"
-args = ["-y", "@modelcontextprotocol/server-filesystem222222222222", "/Users/rivaanranawat/Desktop/ai-agent", "/tmp"]
+# Example MCP server (stdio). Paths must be ones on your machine.
+# [mcp_servers.filesystem]
+# command = "npx"
+# args = ["-y", "@modelcontextprotocol/server-filesystem", ".", "/tmp"]
