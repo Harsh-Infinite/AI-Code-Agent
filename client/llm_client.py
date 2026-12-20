@@ -64,6 +64,7 @@ class LLMClient:
             "model": self.config.model_name,
             "messages": messages,
             "stream": stream,
+            "temperature": self.config.temperature,
         }
 
         if tools:

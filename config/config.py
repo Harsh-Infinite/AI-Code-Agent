@@ -55,9 +55,16 @@ class ApprovalPolicy(str, Enum):
     ON_REQUEST = "on-request"
     ON_FAILURE = "on-failure"
     AUTO = "auto"
-    AUTO_EDIT = "auto-edut"
+    AUTO_EDIT = "auto-edit"
     NEVER = "never"
     YOLO = "yolo"
+
+    @classmethod
+    def _missing_(cls, value: object) -> "ApprovalPolicy | None":
+        # Accept the old misspelt value so existing config files keep working.
+        if value == "auto-edut":
+            return cls.AUTO_EDIT
+        return None
 
 
 class HookTrigger(str, Enum):
@@ -125,8 +132,8 @@ class Config(BaseModel):
     def temperature(self) -> float:
         return self.model.temperature
 
-    @model_name.setter
-    def temperature(self, value: str) -> None:
+    @temperature.setter
+    def temperature(self, value: float) -> None:
         self.model.temperature = value
 
     def validate(self) -> list[str]:
