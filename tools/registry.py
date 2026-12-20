@@ -19,7 +19,7 @@ class ToolRegistry:
 
     @property
     def connected_mcp_servers(self) -> list[Tool]:
-        return self._mcp_tools.values()
+        return list(self._mcp_tools.values())
 
     def register(self, tool: Tool) -> None:
         if tool.name in self._tools:
@@ -134,10 +134,7 @@ class ToolRegistry:
             logger.exception(f"Tool {name} raised unexpected error")
             result = ToolResult.error_result(
                 f"Internal error: {str(e)}",
-                metadata={
-                    "tool_name",
-                    name,
-                },
+                metadata={"tool_name": name},
             )
 
         await hook_system.trigger_after_tool(name, params, result)
