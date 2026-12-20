@@ -22,7 +22,10 @@ def main():
         "error": error,
     }
 
-    log_path = os.path.expanduser("/Users/rivaanranawat/Desktop/ai-agent/hook.log")
+    log_path = os.environ.get(
+        "AI_AGENT_HOOK_LOG",
+        os.path.join(cwd or os.getcwd(), ".ai-agent", "hook.log"),
+    )
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     with open(log_path, "a") as f:
         f.write(f"[HOOK] {json.dumps(log_data)}\n")
