@@ -23,6 +23,7 @@ class SubagentDefinition:
 
 
 class SubagentTool(Tool):
+    enforce_timeout = False  # bounded by the subagent's own max_turns
     def __init__(self, config: Config, definition: SubagentDefinition):
         super().__init__(config)
         self.definition = definition

@@ -1,3 +1,5 @@
+import asyncio
+import random
 from pathlib import Path
 from typing import Any
 from config.config import Config
@@ -128,16 +130,58 @@ class ToolRegistry:
                         await hook_system.trigger_after_tool(name, params, result)
                         return result
 
-        try:
-            result = await tool.execute(invocation)
-        except Exception as e:
-            logger.exception(f"Tool {name} raised unexpected error")
-            result = ToolResult.error_result(
-                f"Internal error: {str(e)}",
-                metadata={"tool_name": name},
-            )
+        result = await self._execute_with_retry(tool, invocation)
 
         await hook_system.trigger_after_tool(name, params, result)
+        return result
+
+    async def _execute_with_retry(
+        self, tool: Tool, invocation: ToolInvocation
+    ) -> ToolResult:
+        """Run a tool with a wall-clock timeout and, for retryable tools,
+        exponential backoff with full jitter on transient failures.
+
+        A failing tool never raises out of here: the agent always gets a
+        ToolResult it can show the model, so one bad call can't abort a run.
+        """
+        policy = self.config.tool_execution
+        attempts = 1 + (policy.max_retries if tool.retryable else 0)
+        result = ToolResult.error_result("Tool did not run")
+
+        for attempt in range(1, attempts + 1):
+            try:
+                if tool.enforce_timeout:
+                    result = await asyncio.wait_for(
+                        tool.execute(invocation), timeout=policy.timeout_sec
+                    )
+                else:
+                    result = await tool.execute(invocation)
+            except asyncio.TimeoutError:
+                result = ToolResult.transient_error(
+                    f"Tool '{tool.name}' timed out after {policy.timeout_sec:g}s"
+                )
+            except Exception as e:
+                logger.exception(f"Tool {tool.name} raised unexpected error")
+                result = ToolResult.error_result(
+                    f"Internal error: {e}",
+                    metadata={"retryable": tool.retryable},
+                )
+
+            result.metadata.setdefault("tool_name", tool.name)
+            result.metadata["attempts"] = attempt
+
+            if not result.is_transient or attempt == attempts:
+                return result
+
+            delay = random.uniform(
+                0, min(policy.backoff_max_sec, policy.backoff_base_sec * 2 ** (attempt - 1))
+            )
+            logger.info(
+                "Retrying %s in %.2fs (attempt %d/%d): %s",
+                tool.name, delay, attempt + 1, attempts, result.error,
+            )
+            await asyncio.sleep(delay)
+
         return result
 
 

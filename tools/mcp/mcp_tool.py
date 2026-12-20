@@ -6,6 +6,7 @@ from utils.paths import resolve_path
 
 
 class MCPTool(Tool):
+    retryable = True
 
     def __init__(
         self,
@@ -48,4 +49,4 @@ class MCPTool(Tool):
 
             return ToolResult.success_result(output)
         except Exception as e:
-            return ToolResult.error_result(f"MCP tool failed: {e}")
+            return ToolResult.transient_error(f"MCP tool failed: {e}")
