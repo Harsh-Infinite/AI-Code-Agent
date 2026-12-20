@@ -42,6 +42,7 @@ class ShellTool(Tool):
     description = "Execute a shell command. Use this for running system commands, scripts and CLI tools."
 
     schema = ShellParams
+    enforce_timeout = False  # ShellParams.timeout already bounds the process
 
     async def get_confirmation(
         self, invocation: ToolInvocation

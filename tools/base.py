@@ -73,6 +73,16 @@ class ToolResult:
         )
 
     @classmethod
+    def transient_error(cls, error: str, output: str = "", **kwargs: Any):
+        """An error worth retrying (timeouts, 429s, 5xx, dropped connections)."""
+        metadata = {**kwargs.pop("metadata", {}), "retryable": True}
+        return cls.error_result(error, output=output, metadata=metadata, **kwargs)
+
+    @property
+    def is_transient(self) -> bool:
+        return not self.success and bool(self.metadata.get("retryable"))
+
+    @classmethod
     def success_result(cls, output: str, **kwargs: Any):
         return cls(
             success=True,
@@ -110,6 +120,11 @@ class Tool(abc.ABC):
     name: str = "base_tool"
     description: str = "Base tool"
     kind: ToolKind = ToolKind.READ
+    # Retry transient failures (network blips, rate limits) with backoff.
+    retryable: bool = False
+    # Apply the registry's wall-clock timeout. Tools with their own
+    # timeout (shell) or long-running work (subagents) opt out.
+    enforce_timeout: bool = True
 
     def __init__(self, config: Config) -> None:
         self.config = config

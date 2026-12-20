@@ -18,6 +18,7 @@ class WebSearchTool(Tool):
     description = "Search the web for information. Returns search results with titles, URLs and snippets"
     kind = ToolKind.NETWORK
     schema = WebSearchParams
+    retryable = True
 
     async def execute(self, invocation: ToolInvocation) -> ToolResult:
         params = WebSearchParams(**invocation.params)
@@ -32,7 +33,7 @@ class WebSearchTool(Tool):
                 backend="auto",
             )
         except Exception as e:
-            return ToolResult.error_result(f"Search failed: {e}")
+            return ToolResult.transient_error(f"Search failed: {e}")
 
         if not results:
             return ToolResult.success_result(

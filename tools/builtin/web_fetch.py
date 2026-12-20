@@ -20,6 +20,7 @@ class WebFetchTool(Tool):
     description = "Fetch content from a URL. Returns the response body as text"
     kind = ToolKind.NETWORK
     schema = WebFetchParams
+    retryable = True
 
     async def execute(self, invocation: ToolInvocation) -> ToolResult:
         params = WebFetchParams(**invocation.params)
@@ -37,9 +38,13 @@ class WebFetchTool(Tool):
                 response.raise_for_status()
                 text = response.text
         except httpx.HTTPStatusError as e:
-            return ToolResult.error_result(
-                f"HTTP {e.response.status_code}: {e.response.reason_phrase}",
-            )
+            status = e.response.status_code
+            message = f"HTTP {status}: {e.response.reason_phrase}"
+            if status == 429 or status >= 500:
+                return ToolResult.transient_error(message)
+            return ToolResult.error_result(message)
+        except (httpx.TimeoutException, httpx.TransportError) as e:
+            return ToolResult.transient_error(f"Request failed: {e}")
         except Exception as e:
             return ToolResult.error_result(f"Request failed: {e}")
 

@@ -51,6 +51,19 @@ class MCPServerConfig(BaseModel):
         return self
 
 
+class ToolExecutionConfig(BaseModel):
+    """Retry and timeout policy applied by ToolRegistry to every tool call."""
+
+    max_retries: int = Field(
+        default=2, ge=0, le=5, description="Extra attempts for retryable tools"
+    )
+    backoff_base_sec: float = Field(default=0.5, gt=0)
+    backoff_max_sec: float = Field(default=8.0, gt=0)
+    timeout_sec: float = Field(
+        default=900, gt=0, description="Wall-clock cap per tool call"
+    )
+
+
 class ApprovalPolicy(str, Enum):
     ON_REQUEST = "on-request"
     ON_FAILURE = "on-failure"
@@ -100,6 +113,7 @@ class Config(BaseModel):
     hooks: list[HookConfig] = Field(default_factory=list)
     approval: ApprovalPolicy = ApprovalPolicy.ON_REQUEST
     max_turns: int = 100
+    tool_execution: ToolExecutionConfig = Field(default_factory=ToolExecutionConfig)
     mcp_servers: dict[str, MCPServerConfig] = Field(default_factory=dict)
 
     allowed_tools: list[str] | None = Field(
