@@ -81,7 +81,16 @@ def is_dangerous_command(command: str) -> bool:
     return False
 
 
+# Chaining, pipes, redirection or substitution can smuggle a second command
+# behind an innocent prefix ("ls; rm -rf build"), so such commands are never
+# auto-approved as "safe"; they fall through to the normal confirmation path.
+COMPOUND_COMMAND = re.compile(r"[;&|`<>\n]|\$\(")
+
+
 def is_safe_command(command: str) -> bool:
+    if COMPOUND_COMMAND.search(command):
+        return False
+
     for pattern in SAFE_PATTERNS:
         if re.search(pattern, command, re.IGNORECASE):
             return True
